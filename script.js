@@ -17,8 +17,8 @@ const CONFIG = {
   youtubeUrl: "https://www.youtube.com/@dr.akshitanittala",
 
   // WhatsApp number (10 digits is fine; 91 is added automatically)
-  whatsappNumber: "9121380624",
-  phoneDisplay: "9121380624",
+  whatsappNumber: "7981660834",
+  phoneDisplay: "7981660834",
   email: "nittala0803@gmail.com",
 
   // Days closed for consultations (0 = Sunday, 1 = Monday ... 6 = Saturday)
@@ -136,6 +136,15 @@ const today = new Date();
 today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
 form.elements.date.min = today.toISOString().split("T")[0];
 
+// Ask for a name or source when the referral is a person or "Other"
+const referrerField = document.getElementById("referrerField");
+const referrersToName = ["Friend or family", "Existing patient", "Another doctor", "Other"];
+form.elements.referredBy.addEventListener("change", (e) => {
+  referrerField.hidden = !referrersToName.includes(e.target.value);
+  if (referrerField.hidden) form.elements.referrer.value = "";
+});
+form.addEventListener("reset", () => (referrerField.hidden = true));
+
 function parseDate(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -152,7 +161,10 @@ form.addEventListener("submit", (e) => {
   if (!name) return showError("Please enter your name.");
   if (!/^[6-9]\d{9}$/.test(phone)) return showError("Please enter a valid 10-digit mobile number.");
   if (!data.date) return showError("Please choose a preferred date.");
+  if (data.date < form.elements.date.min) return showError("Please choose today or a later date.");
   if (!data.time) return showError("Please choose a preferred time slot.");
+
+  if (!form.elements.age.checkValidity()) return showError("Please enter a valid age.");
 
   const date = parseDate(data.date);
   if (CONFIG.closedDays.includes(date.getDay())) {
@@ -169,6 +181,7 @@ form.addEventListener("submit", (e) => {
     `Preferred date: ${date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}`,
     `Preferred time: ${data.time}`,
     `Language: ${data.language}`,
+    data.referredBy ? `Referred by: ${data.referredBy}${data.referrer.trim() ? ` (${data.referrer.trim()})` : ""}` : null,
     data.concern.trim() ? `Concern: ${data.concern.trim()}` : null,
   ].filter((line) => line !== null);
 
