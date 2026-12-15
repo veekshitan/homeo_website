@@ -192,13 +192,16 @@ p { margin: 0 0 1em; }
 }
 .arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .arch--tall { aspect-ratio: 3 / 4.2; }
-.arch--tall img { object-position: 53% 50%; }
+/* Both photos: rectangles with rounded corners instead of arches */
+.hero .arch,
+.about .arch { border-radius: var(--radius); }
+.arch--tall img { object-position: 50% 40%; }
 .hero__visual::before {
   content: "";
   position: absolute;
   inset: -16px -16px 24px 24px;
   border: 1px solid var(--sage);
-  border-radius: 999px 999px var(--radius) var(--radius);
+  border-radius: var(--radius);
   opacity: 0.45;
   z-index: -1;
 }
@@ -217,7 +220,7 @@ p { margin: 0 0 1em; }
   text-decoration: none;
   color: var(--sage-deep);
 }
-.badge--top { top: 12%; left: -2.2rem; }
+.badge--top { top: 0; left: -2.2rem; } /* sits above her head so it never covers her face */
 .badge--bottom { bottom: 9%; right: -1.6rem; color: var(--rose); transition: transform 0.25s; }
 .badge--bottom:hover { transform: translateY(-3px); }
 .badge--bottom span { display: grid; line-height: 1.2; }
