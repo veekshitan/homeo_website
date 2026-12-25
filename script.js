@@ -163,6 +163,7 @@ form.addEventListener("submit", (e) => {
 
   if (!name) return showError("Please enter your name.");
   if (!/^[6-9]\d{9}$/.test(phone)) return showError("Please enter a valid 10-digit mobile number.");
+  if (!data.consultationType) return showError("Please choose the type of consultation.");
   if (!data.date) return showError("Please choose a preferred date.");
   if (data.date < form.elements.date.min) return showError("Please choose today or a later date.");
   if (!data.time) return showError("Please choose a preferred time slot.");
@@ -180,7 +181,8 @@ form.addEventListener("submit", (e) => {
     `Name: ${name}`,
     `Phone: ${phone}`,
     data.age ? `Age: ${data.age}` : null,
-    `Consultation: Online (video call)`,
+    `Consultation type: ${data.consultationType}`,
+    `Mode: Online (video call)`,
     `Preferred date: ${date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}`,
     `Preferred time: ${data.time}`,
     `Language: ${data.language}`,
