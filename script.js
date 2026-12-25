@@ -21,6 +21,9 @@ const CONFIG = {
   phoneDisplay: "7981660834",
   email: "nittala0803@gmail.com",
 
+  // Where reviews are saved: the Web app URL from google-apps-script/Code.gs (ends in /exec)
+  reviewEndpoint: "https://script.google.com/macros/s/AKfycbwGyR9zyg9rYauxyNpvjXmi0h4usjpZ3upCQV5ow3qFxEHtLwU5ULDJjWkhaLyJMQhx/exec",
+
   // Days closed for consultations (0 = Sunday, 1 = Monday ... 6 = Saturday)
   closedDays: [0],
 };
@@ -192,3 +195,113 @@ form.addEventListener("submit", (e) => {
 function showError(msg) {
   errorBox.textContent = msg;
 }
+
+/* ---------- Review form (popup) -> Google Sheet ---------- */
+const reviewDialog = document.getElementById("reviewDialog");
+const reviewForm = document.getElementById("reviewForm");
+const reviewError = document.getElementById("reviewError");
+const reviewThanks = document.getElementById("reviewThanks");
+const reviewSubmit = reviewForm.querySelector('[type="submit"]');
+
+function showThanks(show) {
+  reviewForm.hidden = show;
+  reviewThanks.hidden = !show;
+}
+
+document.getElementById("openReview").addEventListener("click", () => reviewDialog.showModal());
+document.getElementById("closeReview").addEventListener("click", () => reviewDialog.close());
+document.getElementById("doneReview").addEventListener("click", () => reviewDialog.close());
+reviewDialog.addEventListener("close", () => showThanks(false));
+// Close when pressing on the dark area around the form
+reviewDialog.addEventListener("mousedown", (e) => {
+  if (e.target === reviewDialog) reviewDialog.close();
+});
+
+reviewForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (reviewSubmit.disabled) return; // already sending
+  const data = Object.fromEntries(new FormData(reviewForm));
+  const name = data.name.trim();
+  const phone = data.phone.trim();
+  const review = data.review.trim();
+  const phoneDigits = phone.replace(/\D/g, "");
+
+  let error = "";
+  if (!data.rating) error = "Please choose a star rating.";
+  else if (!name) error = "Please enter your name.";
+  // Patients may be abroad, so any 8 to 15 digit number is accepted
+  else if (!/^[\d\s()+-]+$/.test(phone) || phoneDigits.length < 8 || phoneDigits.length > 15) error = "Please enter a valid phone number.";
+  else if (!review) error = "Please write a short review.";
+  reviewError.textContent = error;
+  if (error) return;
+
+  reviewSubmit.disabled = true;
+  reviewSubmit.textContent = "Sending…";
+  try {
+    if (!CONFIG.reviewEndpoint) throw new Error("reviewEndpoint is not set in script.js");
+    const response = await fetch(CONFIG.reviewEndpoint, {
+      method: "POST",
+      body: new URLSearchParams(data),
+      signal: AbortSignal.timeout(30000),
+    });
+    const result = await response.json();
+    if (!result.ok) throw new Error("The review was not saved");
+    reviewForm.reset();
+    showThanks(true);
+    loadTestimonials();
+    document.getElementById("doneReview").focus();
+  } catch (err) {
+    console.error(err);
+    reviewError.textContent = "Sorry, your review couldn't be sent. Please try again in a moment.";
+  } finally {
+    reviewSubmit.disabled = false;
+    reviewSubmit.textContent = "Submit Review";
+  }
+});
+
+/* ---------- Testimonials (public reviews from the Google Sheet) ---------- */
+const testimonials = document.getElementById("testimonials");
+const testimonialList = document.getElementById("testimonialList");
+const moreReviews = document.getElementById("moreReviews");
+const REVIEWS_SHOWN_FIRST = 6;
+
+function makeEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text; // plain text only, so a review can never add code to the page
+  return el;
+}
+
+function testimonialCard({ rating, name, review, date }) {
+  const card = makeEl("figure", "testimonial");
+  const filled = Math.min(5, Math.max(1, Math.round(rating) || 1));
+  const stars = makeEl("div", "testimonial__stars", "★".repeat(filled) + "☆".repeat(5 - filled));
+  stars.setAttribute("role", "img");
+  stars.setAttribute("aria-label", `${filled} out of 5 stars`);
+  const caption = makeEl("figcaption");
+  const month = date ? new Date(date).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "";
+  caption.append(makeEl("strong", "", name), month ? ` · ${month}` : "");
+  card.append(stars, makeEl("blockquote", "", review), caption);
+  return card;
+}
+
+async function loadTestimonials() {
+  if (!CONFIG.reviewEndpoint) return;
+  try {
+    const response = await fetch(CONFIG.reviewEndpoint, { signal: AbortSignal.timeout(30000) });
+    const { ok, reviews } = await response.json();
+    if (!ok || !Array.isArray(reviews)) throw new Error("Reviews could not be read");
+    const cards = reviews.map(testimonialCard);
+    cards.slice(REVIEWS_SHOWN_FIRST).forEach((card) => (card.hidden = true));
+    testimonialList.replaceChildren(...cards);
+    moreReviews.hidden = cards.length <= REVIEWS_SHOWN_FIRST;
+    testimonials.hidden = !cards.length;
+  } catch (err) {
+    console.error("Testimonials not loaded", err); // the rest of the page works without them
+  }
+}
+moreReviews.addEventListener("click", () => {
+  [...testimonialList.children].forEach((card) => (card.hidden = false));
+  moreReviews.hidden = true;
+});
+loadTestimonials();

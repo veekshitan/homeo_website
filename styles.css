@@ -125,7 +125,7 @@ p { margin: 0 0 1em; }
 .logo__text strong { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--sage-deep); }
 .logo__text small { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); }
 
-.nav { display: flex; align-items: center; gap: 1.9rem; margin-left: auto; }
+.nav { display: flex; align-items: center; gap: 1.45rem; margin-left: auto; }
 .nav a:not(.btn) { text-decoration: none; font-size: 0.93rem; font-weight: 500; color: var(--muted); position: relative; }
 .nav a:not(.btn)::after {
   content: ""; position: absolute; left: 0; bottom: -4px;
@@ -414,7 +414,60 @@ p { margin: 0 0 1em; }
 .form__error { color: var(--rose); font-size: 0.88rem; margin: 0; min-height: 1.2em; }
 .form__note { font-size: 0.8rem; color: var(--muted); text-align: center; margin: 0; }
 
-/* Location */
+/* Review */
+.review { padding: 4rem 0; text-align: center; }
+.testimonials { margin-top: 3rem; }
+.testimonials__title { font-size: 1.7rem; margin-bottom: 1.2rem; }
+.testimonials__list { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.2rem; text-align: left; }
+.testimonials .btn { margin-top: 1.8rem; }
+.testimonial {
+  flex: 0 1 360px;
+  min-width: 0;
+  margin: 0;
+  padding: 1.6rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.testimonial__stars { color: #d9982b; font-size: 1.15rem; letter-spacing: 0.1em; line-height: 1.2; }
+.testimonial blockquote { margin: 0.7rem 0 1rem; font-size: 0.95rem; white-space: pre-line; }
+.testimonial figcaption { font-size: 0.88rem; color: var(--muted); }
+.testimonial figcaption strong { color: var(--sage-deep); }
+.review-dialog {
+  width: min(460px, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--cream);
+  box-shadow: var(--shadow);
+}
+.review-dialog::backdrop { background: rgba(31, 45, 36, 0.6); }
+.review-dialog .form { padding: 1.6rem; gap: 0.9rem; border: 0; }
+.review-dialog__head { display: flex; justify-content: space-between; align-items: center; }
+.review-dialog__head h3 { margin: 0; font-size: 1.7rem; }
+.review-dialog__close {
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.6rem; line-height: 1;
+  cursor: pointer;
+}
+.review-dialog__close:hover { background: var(--sage-soft); color: var(--sage-deep); }
+.review-dialog__thanks { padding: 2.6rem 1.6rem; text-align: center; }
+.review-dialog__thanks h3 { font-size: 1.7rem; }
+.review-dialog .btn:disabled { opacity: 0.65; cursor: wait; }
+.stars { border: 0; margin: 0; padding: 0; min-width: 0; }
+.stars legend { padding: 0; font-size: 0.85rem; font-weight: 600; color: var(--sage-deep); }
+.stars__row { display: flex; }
+.form .stars label { position: relative; padding-right: 0.35rem; font-size: 2rem; font-weight: 400; line-height: 1.2; color: #cfcabd; cursor: pointer; }
+.form .stars input { position: absolute; inset: 0; opacity: 0; padding: 0; cursor: pointer; }
+/* Fill the chosen star and every star before it */
+.form .stars label:has(input:checked),
+.form .stars label:has(~ label input:checked) { color: #d9982b; }
+.stars input:focus-visible + span { outline: 2px solid var(--sage-dark); border-radius: 6px; }
 
 /* FAQ */
 .faq details { border-bottom: 1px solid var(--line); padding: 1.3rem 0.2rem; }
@@ -511,6 +564,12 @@ p { margin: 0 0 1em; }
 /* Keep the photo badge inside the screen where the side margins are narrow */
 @media (min-width: 901px) and (max-width: 1240px) {
   .badge--bottom { right: 0; }
+}
+
+/* Smaller laptops: tighten the header so every menu link fits on one row */
+@media (min-width: 1101px) and (max-width: 1240px) {
+  .nav { gap: 1.2rem; }
+  .header__cta .hide-sm { display: none; }
 }
 
 @media (max-width: 900px) {

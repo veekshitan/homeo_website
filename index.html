@@ -32,6 +32,7 @@
         <a href="#treatments">Treatments</a>
         <a href="#videos">Videos</a>
         <a href="#faq">FAQ</a>
+        <a href="#reviews">Reviews</a>
         <a href="#contact">Contact</a>
       </nav>
 
@@ -122,7 +123,7 @@
             and nutrition plan that fits <em>you</em>, not just your diagnosis.
           </p>
           <p>
-            I also share simple homoeopathy tips, home remedies and myth-busting videos
+            I also share general health tips, home remedies and myth-busting videos
             on Instagram to help people look after their health naturally.
           </p>
 
@@ -219,10 +220,10 @@
         <div class="insta reveal">
           <div class="insta__text">
             <p class="eyebrow eyebrow--light">Watch &amp; Follow</p>
-            <h2>Homoeopathy tips &amp; <em>home remedies</em>, one video at a time</h2>
+            <h2>Health tips &amp; <em>home remedies</em>, one video at a time</h2>
             <p>
-              Short, easy videos on homoeopathic remedies, nutrition, everyday health tips
-              and common myths. Follow on Instagram and subscribe on YouTube.
+              Short, easy videos on general health, simple remedies, nutrition, everyday
+              wellness and common myths. Follow on Instagram and subscribe on YouTube.
             </p>
             <div class="insta__actions">
               <a class="btn btn--light js-insta-page" href="#" target="_blank" rel="noopener">
@@ -382,6 +383,64 @@
         </div>
       </div>
     </section>
+
+    <!-- ============ REVIEWS ============ -->
+    <section class="section section--sage review" id="reviews">
+      <div class="container container--narrow reveal">
+        <p class="eyebrow">Reviews</p>
+        <h2>Consulted with me? <em>Share your experience</em></h2>
+        <p class="muted">It takes less than a minute, and I read every review.</p>
+        <button type="button" class="btn" id="openReview" aria-haspopup="dialog">Leave a Review</button>
+      </div>
+      <!-- Filled by script.js with the public reviews from the Google Sheet; hidden when there are none -->
+      <div class="container testimonials" id="testimonials" hidden>
+        <h3 class="testimonials__title">What patients say</h3>
+        <div class="testimonials__list" id="testimonialList"></div>
+        <button type="button" class="btn btn--ghost" id="moreReviews" hidden>Show more reviews</button>
+      </div>
+    </section>
+
+    <dialog class="review-dialog" id="reviewDialog" aria-labelledby="reviewTitle">
+      <form class="form" id="reviewForm" novalidate>
+        <div class="review-dialog__head">
+          <h3 id="reviewTitle">Leave a review</h3>
+          <button type="button" class="review-dialog__close" id="closeReview" aria-label="Close">&times;</button>
+        </div>
+        <fieldset class="stars">
+          <legend>Your rating *</legend>
+          <div class="stars__row">
+            <label><input type="radio" name="rating" value="1" aria-label="1 star" /><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="rating" value="2" aria-label="2 stars" /><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="rating" value="3" aria-label="3 stars" /><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="rating" value="4" aria-label="4 stars" /><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="rating" value="5" aria-label="5 stars" /><span aria-hidden="true">★</span></label>
+          </div>
+        </fieldset>
+        <div class="form__row">
+          <label>Full name *
+            <input type="text" name="name" required maxlength="80" placeholder="Your name" autocomplete="name" />
+          </label>
+          <label>Phone number *
+            <input type="tel" name="phone" required maxlength="20" placeholder="Your mobile number" autocomplete="tel" />
+          </label>
+        </div>
+        <label>Your review *
+          <textarea name="review" rows="3" required maxlength="1000" placeholder="How was your consultation?"></textarea>
+        </label>
+        <!-- Every review is shown on the website; the note under the button tells patients so -->
+        <input type="hidden" name="consent" value="yes" />
+        <!-- Spam trap: hidden from people, bots fill it in -->
+        <input type="text" name="hp_check" hidden tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="form__error" id="reviewError" role="alert"></p>
+        <button type="submit" class="btn btn--block">Submit Review</button>
+        <p class="form__note">Your name and review will appear on this website. Your phone number is seen only by the doctor.</p>
+      </form>
+      <div class="review-dialog__thanks" id="reviewThanks" hidden>
+        <h3>Thank you for your review</h3>
+        <p class="muted">It has been sent to the doctor.</p>
+        <button type="button" class="btn" id="doneReview">Close</button>
+      </div>
+    </dialog>
 
     <!-- ============ CONTACT ============ -->
     <section class="section section--dark" id="contact">
